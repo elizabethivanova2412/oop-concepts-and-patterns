@@ -12,42 +12,42 @@
 
 ### Учебная задача
 
-Создайте класс `Person` с приватным атрибутом `_age`. Реализуйте getter, возвращающий возраст, и setter, который запрещает установку отрицательного значения (выбрасывает `ValueError`).
+Создайте класс `Snowman` с приватным атрибутом `_carrots` (количество морковок-носов). Реализуйте getter, возвращающий количество, и setter, который запрещает установку отрицательного значения (выбрасывает `ValueError`).
 
 ### Рабочий фрагмент кода
 
 ```python
-class Person:
-    def __init__(self, age: int = 0):
-        self._age = age
+class Snowman:
+    def __init__(self, carrots: int = 1):
+        self._carrots = carrots
 
     @property
-    def age(self) -> int:
-        return self._age
+    def carrots(self) -> int:
+        return self._carrots
 
-    @age.setter
-    def age(self, value: int) -> None:
+    @carrots.setter
+    def carrots(self, value: int) -> None:
         if value < 0:
-            raise ValueError("age must be >= 0")
-        self._age = value
+            raise ValueError("Количество морковок не может быть отрицательным")
+        self._carrots = value
 
-    @age.deleter
-    def age(self) -> None:
-        del self._age
+    @carrots.deleter
+    def carrots(self) -> None:
+        del self._carrots
 
 
-p = Person(25)
+s = Snowman(1)
 
-print(p.age)
+print(s.carrots)
 
-p.age = 30
-print(p.age)
+s.carrots = 3
+print(s.carrots)
 
 try:
-    p.age = -5
+    s.carrots = -1
 except ValueError as e:
     print("Ошибка:", e)
 
-del p.age
+del s.carrots
 
 ```
