@@ -24,7 +24,7 @@ class SnowMaiden:
 
 class SantaClaus:
     def greet(self) -> str:
-        return "Хо-хо-хо! Я Дед Мороз, принёс вам подарки!"
+        return "Хо-хо-хо! Я Дед Мороз, вам подарочки принёс!"
 
 
 def make_greet(character) -> None:
