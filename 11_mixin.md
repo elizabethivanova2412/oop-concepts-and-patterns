@@ -12,7 +12,7 @@
 
 ### Учебная задача
 
-Создайте примесь `JsonMixin` с методом `to_json()`, который сериализует `__dict__` объекта в JSON‑строку. Примените её к классу `User` с полями `name` и `age`.
+Создайте примесь `GiftJsonMixin` с методом `to_json()`, который сериализует `__dict__` объекта в JSON‑строку. Примените её к классу `NewYearGift` с полями `name` и `recipient`.
 
 ### Рабочий фрагмент кода
 
@@ -20,23 +20,22 @@
 import json
 
 
-class JsonMixin:
+class GiftJsonMixin:
     def to_json(self) -> str:
         return json.dumps(self.__dict__, ensure_ascii=False)
 
 
-class User(JsonMixin):
-    def __init__(self, name: str, age: int):
+class NewYearGift(GiftJsonMixin):
+    def __init__(self, name: str, recipient: str):
         self.name = name
-        self.age = age
+        self.recipient = recipient
 
 
-user = User("Алиса", 30)
-print(user.to_json())
+gift = NewYearGift("Снежный шар", "Евлампия")
+print(gift.to_json())
 
-mixin = JsonMixin()
+mixin = GiftJsonMixin()
 print(mixin.to_json())
 
-print(User.__mro__)
-
+print(NewYearGift.__mro__)
 ```
