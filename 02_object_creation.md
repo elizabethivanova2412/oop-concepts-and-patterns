@@ -12,31 +12,30 @@
 
 ### Учебная задача
 
-Создайте два объекта класса `Book` с разными данными. Убедитесь, что изменение атрибута `title` у одного объекта не влияет на другой.
+Создайте два объекта класса `Gift` с разными данными (название подарка и получатель). Убедитесь, что изменение атрибута `title` у одного объекта не влияет на другой.
 
 ### Рабочий фрагмент кода
 
 ```python
-class Book:
-    def __init__(self, title: str, author: str):
+class Gift:
+    def __init__(self, title: str, recipient: str):
         self.title = title
-        self.author = author
+        self.recipient = recipient
 
     def info(self) -> str:
-        return f"'{self.title}' by {self.author}"
+        return f"Подарок '{self.title}' для {self.recipient}"
 
 
-book1 = Book("Война и мир", "Л. Н. Толстой")
-book2 = Book("Преступление и наказание", "Ф. М. Достоевский")
+gift1 = Gift("Игрушечная мышь", "Том")
+gift2 = Gift("Сыр", "Джерри")
 
-print(book1.info())
-print(book2.info())
+print(gift1.info())
+print(gift2.info())
 
-book1.title = "Анна Каренина"
-print(book1.info())
-print(book2.info())
+gift1.title = "Тёплый шарф"
+print(gift1.info())
+print(gift2.info())
 
-print(book1.__dict__)
-print(book2.__dict__)
-
+print(gift1.__dict__)
+print(gift2.__dict__)
 ```
