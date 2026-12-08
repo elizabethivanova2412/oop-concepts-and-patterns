@@ -12,35 +12,35 @@
 
 ### Учебная задача
 
-Создайте классы `Cat` и `Dog` с методом `speak()`, возвращающим разные звуки. Напишите функцию `make_speak(animal)`, которая вызывает `speak()` у переданного объекта. Продемонстрируйте работу с объектами обоих классов.
+Создайте классы `SnowMaiden` и `SantaClaus` с методом `greet()`, возвращающим разные новогодние приветствия. Напишите функцию `make_greet(character)`, которая вызывает `greet()` у переданного объекта. Продемонстрируйте работу с объектами обоих классов.
 
 ### Рабочий фрагмент кода
 
 ```python
-class Cat:
-    def speak(self) -> str:
-        return "Meow"
+class SnowMaiden:
+    def greet(self) -> str:
+        return "Здравствуйте! Я Снегурочка, помогу зажечь ёлку!"
 
 
-class Dog:
-    def speak(self) -> str:
-        return "Woof"
+class SantaClaus:
+    def greet(self) -> str:
+        return "Хо-хо-хо! Я Дед Мороз, принёс вам подарки!"
 
 
-def make_speak(animal) -> None:
-    print(animal.speak())
+def make_greet(character) -> None:
+    print(character.greet())
 
 
-cat = Cat()
-dog = Dog()
+snow_maiden = SnowMaiden()
+santa = SantaClaus()
 
-make_speak(cat)
-make_speak(dog)
+make_greet(snow_maiden)
+make_greet(santa)
 
-for animal in (cat, dog):
-    make_speak(animal)
+for character in (snow_maiden, santa):
+    make_greet(character)
 
-print(len("hello"))
-print(len([1, 2, 3]))
+print(len("Новый год"))
+print(len(["ёлка", "подарки", "снег"]))
 
 ```
