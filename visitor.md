@@ -27,3 +27,92 @@
 ![Схема паттерна Посетитель](visitor-scheme.png)
 
 **Главная идея:** каждый элемент в методе `accept(visitor)` вызывает **свой** метод посетителя и передаёт ему `self`. Получается **двойная диспетчеризация**: выбор операции зависит и от типа посетителя, и от типа элемента.
+
+## 5. Формулировка задачи (учебная ситуация)
+
+**Задача «Новогодняя ёлка»**
+
+Есть новогодняя ёлка, на которой висят два вида украшений:
+- `Ball` (ёлочный шар) — с полем `radius` (радиус).
+- `Star` (звезда) — с полем `size` (размер).
+
+Классы украшений уже написаны и **меняться не должны**. Требуется добавить к ним две новые операции, не изменяя код самих украшений:
+1. **Посчитать общую стоимость** украшений (шар стоит `100 * радиус`, звезда — `500 * размер`).
+2. **Вывести описание** каждого украшения в виде строки (например, «Шар радиусом 5», «Звезда размером 3»).
+
+Использовать `isinstance(...)` в клиентском коде **нельзя**. Нужно применить паттерн Посетитель.
+
+
+## 6. Решение задачи. Разбор кодового решения
+
+```python
+from abc import ABC, abstractmethod
+
+class OrnamentVisitor(ABC):
+    @abstractmethod
+    def visit_ball(self, ball: 'Ball') -> str: pass
+    @abstractmethod
+    def visit_star(self, star: 'Star') -> str: pass
+
+class Ornament(ABC):
+    @abstractmethod
+    def accept(self, visitor: OrnamentVisitor): pass
+
+class Ball(Ornament):
+    def __init__(self, radius: float):
+        self.radius = radius
+    def accept(self, visitor: OrnamentVisitor):
+        return visitor.visit_ball(self)  
+
+class Star(Ornament):
+    def __init__(self, size: float):
+        self.size = size
+    def accept(self, visitor: OrnamentVisitor):
+        return visitor.visit_star(self)
+
+class PriceCalculator(OrnamentVisitor):
+    def visit_ball(self, ball: Ball) -> str:
+        return f"Шар радиусом {ball.radius}: {100 * ball.radius} руб."
+    def visit_star(self, star: Star) -> str:
+        return f"Звезда размером {star.size}: {500 * star.size} руб."
+
+class DescriptionPrinter(OrnamentVisitor):
+    def visit_ball(self, ball: Ball) -> str:
+        return f"Шар радиусом {ball.radius}"
+    def visit_star(self, star: Star) -> str:
+        return f"Звезда размером {star.size}"
+
+tree = [Ball(5), Star(3), Ball(2)]
+price_visitor = PriceCalculator()
+desc_visitor = DescriptionPrinter()
+
+print("--- Описание ---")
+for ornament in tree:
+    print(ornament.accept(desc_visitor))
+
+print("\n--- Стоимость ---")
+for ornament in tree:
+    print(ornament.accept(price_visitor))
+
+```
+
+### Разбор кода
+
+Код разделен на четыре логические части, соответствующие ролям паттерна «Посетитель».
+
+**1. Интерфейс посетителя (`OrnamentVisitor`)**
+Абстрактный класс `OrnamentVisitor` задает контракт для всех будущих операций. В нем объявлено по одному методу на каждый тип элемента: `visit_ball` для шаров и `visit_star` для звезд. Благодаря этому любой класс, реализующий этот интерфейс, обязан уметь обрабатывать каждый тип украшения.
+
+**2. Элементы (`Ornament`, `Ball`, `Star`)**
+Базовый класс `Ornament` содержит абстрактный метод `accept`. В конкретных классах `Ball` и `Star` этот метод реализуется одинаково по смыслу: он вызывает конкретный метод посетителя и передает ему `self`. 
+Именно здесь происходит **двойная диспетчеризация** (Double Dispatch). Когда клиент вызывает `ornament.accept(visitor)`, программа сначала определяет фактический тип украшения (например, `Ball`), а затем внутри `accept` вызывается метод `visitor.visit_ball(self)`, где уже определяется тип самого посетителя. Это позволяет выбрать нужную реализацию, не используя проверки `isinstance`.
+
+**3. Конкретные посетители (`PriceCalculator`, `DescriptionPrinter`)**
+Здесь инкапсулируется бизнес-логика. 
+* `PriceCalculator` знает, как посчитать стоимость: для шара он умножает радиус на 100, а для звезды — размер на 500.
+* `DescriptionPrinter` знает, как сформировать текстовое описание для каждого типа украшений.
+Благодаря тому, что логика вынесена в отдельные классы-посетители, сами классы украшений (`Ball` и `Star`) остаются «чистыми». Они ничего не знают о том, как их оценивать или описывать.
+
+**4. Использование (Клиент)**
+В клиентском коде создается список `tree`, содержащий объекты разных типов. Затем создаются экземпляры посетителей. В цикле вызывается `ornament.accept(desc_visitor)` и `ornament.accept(price_visitor)`. 
+Клиенту не нужно знать, с каким именно объектом он работает в данный момент. Он просто передает нужного посетителя, а объект сам вызывает правильный метод. Это делает код устойчивым к добавлению новых операций: если завтра понадобится выводить украшения в JSON, достаточно создать нового посетителя `JsonExporter`, не меняя ни строчки в классах `Ball`, `Star` или `Ornament`.
