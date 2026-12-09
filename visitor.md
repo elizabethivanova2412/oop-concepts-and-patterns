@@ -46,43 +46,36 @@
 ## 6. Решение задачи
 
 ```python
-from abc import ABC, abstractmethod
-
-class OrnamentVisitor(ABC):
-    @abstractmethod
-    def visit_ball(self, ball: 'Ball') -> str: pass
-    @abstractmethod
-    def visit_star(self, star: 'Star') -> str: pass
-
-class Ornament(ABC):
-    @abstractmethod
-    def accept(self, visitor: OrnamentVisitor): pass
-
-class Ball(Ornament):
-    def __init__(self, radius: float):
+class Ball:
+    def __init__(self, radius):
         self.radius = radius
-    def accept(self, visitor: OrnamentVisitor):
-        return visitor.visit_ball(self)  
 
-class Star(Ornament):
-    def __init__(self, size: float):
+    def accept(self, visitor):
+        return visitor.visit_ball(self)
+
+class Star:
+    def __init__(self, size):
         self.size = size
-    def accept(self, visitor: OrnamentVisitor):
+
+    def accept(self, visitor):
         return visitor.visit_star(self)
 
-class PriceCalculator(OrnamentVisitor):
-    def visit_ball(self, ball: Ball) -> str:
-        return f"Шар радиусом {ball.radius}: {100 * ball.radius} руб."
-    def visit_star(self, star: Star) -> str:
-        return f"Звезда размером {star.size}: {500 * star.size} руб."
+class PriceCalculator:
+    def visit_ball(self, ball):
+        return 100 * ball.radius
 
-class DescriptionPrinter(OrnamentVisitor):
-    def visit_ball(self, ball: Ball) -> str:
+    def visit_star(self, star):
+        return 500 * star.size
+
+class DescriptionPrinter:
+    def visit_ball(self, ball):
         return f"Шар радиусом {ball.radius}"
-    def visit_star(self, star: Star) -> str:
+
+    def visit_star(self, star):
         return f"Звезда размером {star.size}"
 
 tree = [Ball(5), Star(3), Ball(2)]
+
 price_visitor = PriceCalculator()
 desc_visitor = DescriptionPrinter()
 
@@ -92,52 +85,41 @@ for ornament in tree:
 
 print("\n--- Стоимость ---")
 for ornament in tree:
-    print(ornament.accept(price_visitor))
+    print(f"{ornament.accept(desc_visitor)}: {ornament.accept(price_visitor)} руб.")
 
 ```
 
 ### Разбор кода
 
-Код разделен на четыре логические части, соответствующие ролям паттерна «Посетитель».
+**1. Элементы (`Ball`, `Star`)**  
+В классах украшений нет логики расчетов или вывода текста. Метод `accept` просто перенаправляет посетителя в нужный метод в зависимости от типа элемента. Шар вызовет `visit_ball`, а звезда — `visit_star`.
 
-**1. Интерфейс посетителя (`OrnamentVisitor`)**
-Абстрактный класс `OrnamentVisitor` задает контракт для всех будущих операций. В нем объявлено по одному методу на каждый тип элемента: `visit_ball` для шаров и `visit_star` для звезд. Благодаря этому любой класс, реализующий этот интерфейс, обязан уметь обрабатывать каждый тип украшения.
+**2. Посетители (`PriceCalculator`, `DescriptionPrinter`)**  
+Вся логика вынесена сюда: `PriceCalculator` знает, как считать цену, а `DescriptionPrinter` — как формировать текст. Если понадобится новая операция, мы просто создадим новый класс-посетитель, не меняя код `Ball` и `Star`.
 
-**2. Элементы (`Ornament`, `Ball`, `Star`)**
-Базовый класс `Ornament` содержит абстрактный метод `accept`. В конкретных классах `Ball` и `Star` этот метод реализуется одинаково по смыслу: он вызывает конкретный метод посетителя и передает ему `self`. 
-Именно здесь происходит **двойная диспетчеризация** (Double Dispatch). Когда клиент вызывает `ornament.accept(visitor)`, программа сначала определяет фактический тип украшения (например, `Ball`), а затем внутри `accept` вызывается метод `visitor.visit_ball(self)`, где уже определяется тип самого посетителя. Это позволяет выбрать нужную реализацию, не используя проверки `isinstance`.
-
-**3. Конкретные посетители (`PriceCalculator`, `DescriptionPrinter`)**
-Здесь инкапсулируется бизнес-логика. 
-* `PriceCalculator` знает, как посчитать стоимость: для шара он умножает радиус на 100, а для звезды — размер на 500.
-* `DescriptionPrinter` знает, как сформировать текстовое описание для каждого типа украшений.
-Благодаря тому, что логика вынесена в отдельные классы-посетители, сами классы украшений (`Ball` и `Star`) остаются «чистыми». Они ничего не знают о том, как их оценивать или описывать.
-
-**4. Использование (Клиент)**
-В клиентском коде создается список `tree`, содержащий объекты разных типов. Затем создаются экземпляры посетителей. В цикле вызывается `ornament.accept(desc_visitor)` и `ornament.accept(price_visitor)`. 
-Клиенту не нужно знать, с каким именно объектом он работает в данный момент. Он просто передает нужного посетителя, а объект сам вызывает правильный метод. Это делает код устойчивым к добавлению новых операций: если завтра понадобится выводить украшения в JSON, достаточно создать нового посетителя `JsonExporter`, не меняя ни строчки в классах `Ball`, `Star` или `Ornament`.
+**3. Клиентский код**  
+Клиент просто перебирает объекты и передает им нужного посетителя. Благодаря двойной диспетчеризации (элемент сам вызывает правильный метод), в коде нет ни одной проверки `isinstance`, благодаря чему код получается чистым и расширяемым.
 
 
 ## 7. Постановка учебной задачи для практического использования
 
-**Учебная задача «Новогодняя открытка»**
+**Учебная задача «Праздничные открытки»**
 
-Есть система, которая генерирует праздничные поздравления. Она работает с двумя типами элементов:
-- `TextBlock` (текстовый блок) — содержит поле `text` (строка с поздравлением).
-- `ImageBlock` (картинка) — содержит поле `url` (ссылка на изображение).
+Даны два типа элементов:
+- `Text` (текст) — с полем `content` (строка).
+- `Picture` (картинка) — с полем `url` (ссылка на изображение).
 
-Классы элементов уже написаны и **не должны изменяться**. С помощью паттерна Посетитель реализуйте две новые операции:
+Классы элементов уже написаны и **меняться не должны**. С помощью паттерна Посетитель нужно добавить две операции:
 
 1. **Рендеринг в HTML**:
-   - для текста — обернуть в тег `<p>...</p>`
-   - для картинки — обернуть в тег `<img src="...">`
+   - текст обернуть в `<p>...</p>`
+   - картинку обернуть в `<img src="...">`
 
-2. **Подсчёт «веса» открытки** (условный размер в байтах):
-   - для текста — `len(text)`
+2. **Подсчёт размера (в условных байтах)**:
+   - для текста — `len(content)`
    - для картинки — фиксированные `5000` байт
 
-**Требования к решению:**
-- Создайте интерфейс `CardVisitor` с методами `visit_text` и `visit_image`.
-- В классах `TextBlock` и `ImageBlock` реализуйте метод `accept`, вызывающий соответствующий метод посетителя (двойная диспетчеризация).
-- Не добавляйте методы `to_html()` и `get_size()` напрямую в классы блоков.
-- В клиентском коде не используйте `isinstance(...)`.
+**Требования:**
+- Создайте классы посетителей `HtmlRenderer` и `SizeCalculator`.
+- В классах `Text` и `Picture` сделайте метод `accept`, который вызывает нужный метод посетителя.
+- В клиентском коде не использовать `isinstance(...)`.
